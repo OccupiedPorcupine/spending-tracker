@@ -13,5 +13,14 @@ __PUBLIC_HOST__ {
 	abort @outside
 
 	encode zstd gzip
+
+	# Icons, the manifest and the service worker must always be revalidated, so a new icon or
+	# build is picked up straight away. Deferred so it wins over whatever the app sends.
+	@revalidate path /sw.js /manifest.webmanifest /favicon* /apple-touch-icon* /icon-*
+	header @revalidate {
+		Cache-Control "no-cache"
+		defer
+	}
+
 	reverse_proxy 127.0.0.1:__APP_PORT__
 }
