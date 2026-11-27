@@ -70,7 +70,7 @@ if (STATIC / "assets").is_dir():
 NO_CACHE = {"Cache-Control": "no-cache"}
 
 
-@app.get("/{path:path}", include_in_schema=False)
+@app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)  # HEAD: curl -I, link checkers
 def spa(path: str):
     """Built frontend files; unknown non-API paths fall back to index.html for the client router.
     The shell holds no data (everything comes from session-protected /api), so it is served to

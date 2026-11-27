@@ -70,3 +70,15 @@ def test_get_never_writes(authed):
     # GET on a write route is not a way in
     assert authed.get("/api/entries").status_code in (404, 405)
     assert authed.get("/api/auth/logout").status_code in (404, 405)
+
+
+def test_static_files_answer_head_and_get_with_no_cache(client, tmp_path, monkeypatch):
+    monkeypatch.setattr("app.main.STATIC", tmp_path)
+    (tmp_path / "index.html").write_text("<html></html>")
+    (tmp_path / "apple-touch-icon-v2.png").write_bytes(b"\x89PNG fake")
+    for method in (client.head, client.get):
+        r = method("/apple-touch-icon-v2.png")
+        assert r.status_code == 200 and r.headers["cache-control"] == "no-cache"
+        assert r.headers["content-type"] == "image/png"
+    assert client.get("/apple-touch-icon-v2.png").content == b"\x89PNG fake"
+    assert client.post("/apple-touch-icon-v2.png", json={}).status_code in (404, 405)
