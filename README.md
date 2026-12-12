@@ -1,5 +1,7 @@
 # Spend
 
+[![CI](https://github.com/OccupiedPorcupine/spending-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/OccupiedPorcupine/spending-tracker/actions/workflows/ci.yml)
+
 A small, phone-first purchase tracker that writes every entry straight into a Google Sheet. Live at
 [spending.munyau.space](https://spending.munyau.space).
 
@@ -38,6 +40,8 @@ npm run dev
 cd backend && pytest
 cd frontend && npm test && npm run typecheck
 ```
+
+CI runs both on every push to `main` and every pull request.
 
 ## Deploy
 
