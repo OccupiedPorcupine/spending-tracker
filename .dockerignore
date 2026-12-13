@@ -8,3 +8,9 @@ backend/tests
 secrets
 *.db
 .env
+*.db-wal
+*.db-shm
+**/.pytest_cache
+.claude
+.github
+.DS_Store
