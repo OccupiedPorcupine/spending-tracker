@@ -6,5 +6,11 @@
 .devdata
 backend/tests
 secrets
-*.db
+**/*.db
 .env
+**/*.db-wal
+**/*.db-shm
+**/.pytest_cache
+.claude
+.github
+**/.DS_Store
