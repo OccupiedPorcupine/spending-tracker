@@ -151,3 +151,21 @@ def test_status_reports_ai_usage(ai):
     a = ai.get("/api/status").json()["ai"]
     assert a["calls"] == 1 and a["ok"] == 1 and a["enabled"] is True
     assert a["cost_usd"] == pytest.approx((900 * 0.10 + 60 * 0.50) / 1e6, abs=1e-4)
+
+
+def test_year_less_date_in_early_january_means_last_year():
+    cats = ["Food"]
+    item = {"amount": 12, "direction": "expense", "category": "Food", "required": True, "currency": "SGD",
+            "notes": "dinner"}
+    jan2 = dt.date(2027, 1, 2)
+    # "30 Dec" read as this year lands 362 days ahead; it means last December
+    (a,) = parse.clean({"items": [{**item, "date": "2027-12-30"}]}, cats, "SGD", jan2)
+    assert a["date"] == "2026-12-30"
+    # a date a few days ahead is left alone, and a real date this year is unchanged
+    (b,) = parse.clean({"items": [{**item, "date": "2027-01-05"}]}, cats, "SGD", jan2)
+    assert b["date"] == "2027-01-05"
+    (c,) = parse.clean({"items": [{**item, "date": "2027-01-01"}]}, cats, "SGD", jan2)
+    assert c["date"] == "2027-01-01"
+    # too far ahead even a year back still falls back to today
+    (d,) = parse.clean({"items": [{**item, "date": "2099-01-01"}]}, cats, "SGD", jan2)
+    assert d["date"] == "2027-01-02"
